@@ -8,13 +8,15 @@ import (
 
 const scale = 10
 
+const cpuFrequencyHz = 700
+const cycleDuration = 1.0 / cpuFrequencyHz
+const maxFrameTime = 0.1
+
 var romLoaded = ""
 var chosenGame = uint8(0)
 
 func main() {
 	gamePicker()
-
-	FPSCap := true
 
 	rl.InitWindow(64*scale, 32*scale, "Chip8++ | FPS: 0")
 	rl.InitAudioDevice()
@@ -27,25 +29,27 @@ func main() {
 	beep := rl.LoadMusicStream("./assets/beep.wav")
 
 	isBeeping := false
+	var cycleAccumulator float64
 
+	rl.SetTargetFPS(60)
 	for !rl.WindowShouldClose() {
 		rl.SetWindowTitle(fmt.Sprintf("Chip8++ | FPS: %v", rl.GetFPS()))
-
-		if rl.IsKeyPressed(rl.KeyFive) {
-			FPSCap = !FPSCap
-		}
-
-		if FPSCap && rl.IsKeyPressed(rl.KeyFive) {
-			rl.SetTargetFPS(200)
-		} else if rl.IsKeyPressed(rl.KeyFive) {
-			rl.SetTargetFPS(60)
-		}
 
 		handleKeyPress(chip8)
 		handleKeyUp(chip8)
 
-		chip8.UpdateTimers(rl.GetFrameTime())
-		chip8.HandleOpcode(chip8.GetCurrentOpcode())
+		frameTime := float64(rl.GetFrameTime())
+		if frameTime > maxFrameTime {
+			frameTime = maxFrameTime
+		}
+
+		chip8.UpdateTimers(float32(frameTime))
+
+		cycleAccumulator += frameTime
+		for cycleAccumulator >= cycleDuration {
+			chip8.HandleOpcode(chip8.GetCurrentOpcode())
+			cycleAccumulator -= cycleDuration
+		}
 
 		rl.UpdateMusicStream(beep)
 

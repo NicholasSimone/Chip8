@@ -46,8 +46,6 @@ CHIP-8 key           Your keyboard
 
 Every game uses the keys differently, so you may need to try a few to find out what does what.
 
-Press **5** to switch the frame rate between 60 and 200 FPS. The current FPS is shown in the window title.
-
 ## Project layout
 
 ```
