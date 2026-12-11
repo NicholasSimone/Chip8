@@ -38,6 +38,14 @@ func main() {
 		handleKeyPress(chip8)
 		handleKeyUp(chip8)
 
+		if rl.IsKeyPressed(rl.KeyEnter) {
+			chip8 = cpu.New()
+			chip8.LoadFontsetIntoMemory()
+			chip8.LoadFileIntoMemory(romLoaded)
+			cycleAccumulator = 0
+			isBeeping = false
+		}
+
 		frameTime := float64(rl.GetFrameTime())
 		if frameTime > maxFrameTime {
 			frameTime = maxFrameTime
